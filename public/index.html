@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABNTECH | Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">AB<span class="dot">·</span>NT</div>
+    <div class="login-sub">PAINEL DE GESTÃO</div>
+
+    <div id="loginFields">
+      <label for="loginUser">Usuário</label>
+      <select id="loginUser"></select>
+      <label for="loginPass">Senha</label>
+      <input type="password" id="loginPass" placeholder="••••••">
+      <button class="login-btn" id="btnLogin"><i class="fa-solid fa-lock"></i> Entrar</button>
+      <p class="login-error" id="loginError">Senha incorreta.</p>
+    </div>
+
+    <div id="setupFields" style="display:none">
+      <p style="color:var(--muted);font-size:12.5px;margin-bottom:10px">Primeiro acesso — crie o usuário administrador:</p>
+      <label>Nome</label>
+      <input type="text" id="setupName" placeholder="Seu nome">
+      <label>Senha</label>
+      <input type="password" id="setupPass" placeholder="Crie uma senha">
+      <button class="login-btn" id="btnSetup"><i class="fa-solid fa-user-plus"></i> Criar conta e entrar</button>
+    </div>
+
+    <p class="login-switch" id="loginSwitchWrap" style="display:none">
+      <a id="toSetup">+ Adicionar novo usuário</a>
+    </p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="mark">AB<span class="dot">·</span>NT</div>
+      <div class="sub">PAINEL DE GESTÃO</div>
+    </div>
+    <div class="sb-user">
+      <div class="name" id="sbUserName">—</div>
+      <div class="role" id="sbUserRole">—</div>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-link active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
+      <button class="sb-link" data-view="os"><i class="fa-solid fa-screwdriver-wrench"></i> Ordens de Serviço</button>
+      <button class="sb-link" data-view="vendas"><i class="fa-solid fa-cash-register"></i> Vendas / Caixa</button>
+      <button class="sb-link" data-view="caixa"><i class="fa-solid fa-vault"></i> Fluxo de Caixa</button>
+      <button class="sb-link" data-view="estoque"><i class="fa-solid fa-boxes-stacked"></i> Estoque</button>
+      <button class="sb-link" data-view="clientes"><i class="fa-solid fa-address-book"></i> Clientes</button>
+      <button class="sb-link" data-view="relatorios"><i class="fa-solid fa-chart-line"></i> Relatórios</button>
+      <button class="sb-link" data-view="usuarios"><i class="fa-solid fa-users-gear"></i> Usuários</button>
+      <button class="sb-link" data-view="config"><i class="fa-solid fa-gear"></i> Configurações</button>
+    </nav>
+    <div class="sb-foot">
+      <button class="sb-logout" id="btnLogout"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="view-head">
+        <div>
+          <div class="view-title">Dashboard</div>
+          <div class="view-sub" id="todayLabel"></div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-sack-dollar"></i></div><div class="num" id="statFaturamentoHoje">R$ 0</div><div class="lbl">Faturado hoje</div></div>
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-calendar-week"></i></div><div class="num" id="statFaturamentoMes">R$ 0</div><div class="lbl">Faturado no mês</div></div>
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-screwdriver-wrench"></i></div><div class="num" id="statOsAbertas">0</div><div class="lbl">OS em andamento</div></div>
+        <div class="stat-card stat-alert"><div class="ico"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="num" id="statEstoqueBaixo">0</div><div class="lbl">Itens com estoque baixo</div></div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <h3>OS por status</h3>
+          <div id="statusBreakdown" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+        </div>
+        <div class="panel">
+          <h3>Aniversariantes do mês</h3>
+          <div id="birthdayList" style="display:flex;flex-direction:column;gap:8px;font-size:13px"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Últimas ordens de serviço</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>OS</th><th>Cliente</th><th>Aparelho</th><th>Status</th><th>Valor</th></tr></thead>
+            <tbody id="dashOsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- OS -->
+    <section class="view" id="view-os">
+      <div class="view-head">
+        <div><div class="view-title">Ordens de Serviço</div><div class="view-sub">Acompanhe diagnóstico, reparo e entrega</div></div>
+        <button class="btn btn-primary" id="btnNovaOS"><i class="fa-solid fa-plus"></i> Nova OS</button>
+      </div>
+      <div class="filters-bar">
+        <input type="text" id="osSearch" placeholder="Buscar por cliente, aparelho ou nº da OS...">
+        <select id="osFilterStatus">
+          <option value="">Todos os status</option>
+          <option value="wait">Aguardando diagnóstico</option>
+          <option value="repair">Em reparo</option>
+          <option value="part">Aguardando peça</option>
+          <option value="ready">Pronto p/ retirada</option>
+          <option value="done">Entregue</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>OS</th><th>Data</th><th>Cliente</th><th>Aparelho</th><th>Status</th><th>Pagto</th><th>Valor</th><th></th></tr></thead>
+          <tbody id="osTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VENDAS -->
+    <section class="view" id="view-vendas">
+      <div class="view-head">
+        <div><div class="view-title">Vendas / Caixa</div><div class="view-sub">Registro de vendas de produtos e serviços avulsos</div></div>
+        <button class="btn btn-primary" id="btnNovaVenda"><i class="fa-solid fa-plus"></i> Nova venda</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-coins"></i></div><div class="num" id="vendaTotalHoje">R$ 0</div><div class="lbl">Total vendido hoje</div></div>
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-receipt"></i></div><div class="num" id="vendaQtdHoje">0</div><div class="lbl">Vendas hoje</div></div>
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-ticket"></i></div><div class="num" id="vendaTicketMedio">R$ 0</div><div class="lbl">Ticket médio (hoje)</div></div>
+      </div>
+      <div class="filters-bar">
+        <input type="date" id="vendaFilterData">
+        <select id="vendaFilterPagamento">
+          <option value="">Todas as formas</option>
+          <option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option><option>Fiado</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="vendaLimparFiltro">Limpar filtro</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Itens</th><th>Cliente</th><th>Pagamento</th><th>Total</th><th></th></tr></thead>
+          <tbody id="vendasTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CAIXA -->
+    <section class="view" id="view-caixa">
+      <div class="view-head">
+        <div><div class="view-title">Fluxo de Caixa</div><div class="view-sub">Entradas, saídas e saldo do período</div></div>
+        <button class="btn btn-primary" id="btnNovoCaixa"><i class="fa-solid fa-plus"></i> Novo lançamento</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-arrow-down"></i></div><div class="num" id="caixaEntradas">R$ 0</div><div class="lbl">Entradas (vendas + OS + manuais)</div></div>
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-arrow-up"></i></div><div class="num" id="caixaSaidas">R$ 0</div><div class="lbl">Saídas / despesas</div></div>
+        <div class="stat-card"><div class="ico"><i class="fa-solid fa-scale-balanced"></i></div><div class="num" id="caixaSaldo">R$ 0</div><div class="lbl">Saldo do dia</div></div>
+      </div>
+      <div class="filters-bar">
+        <input type="date" id="caixaFilterData">
+        <button class="btn btn-ghost btn-sm" id="caixaLimparFiltro">Limpar filtro</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th></th></tr></thead>
+          <tbody id="caixaTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ESTOQUE -->
+    <section class="view" id="view-estoque">
+      <div class="view-head">
+        <div><div class="view-title">Estoque</div><div class="view-sub">Capinhas, películas, carregadores, peças e mais</div></div>
+        <button class="btn btn-primary" id="btnNovoItem"><i class="fa-solid fa-plus"></i> Novo item</button>
+      </div>
+      <div class="filters-bar">
+        <input type="text" id="estoqueSearch" placeholder="Buscar item...">
+        <select id="estoqueFilterCategoria"><option value="">Todas categorias</option></select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)"><input type="checkbox" id="estoqueSoBaixo" style="width:auto"> Só estoque baixo</label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Categoria</th><th>Qtd</th><th>Mín.</th><th>Custo</th><th>Preço venda</th><th>Margem</th><th></th></tr></thead>
+          <tbody id="estoqueTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="view" id="view-clientes">
+      <div class="view-head">
+        <div><div class="view-title">Clientes</div><div class="view-sub">Histórico de atendimentos e compras por cliente</div></div>
+        <button class="btn btn-primary" id="btnNovoCliente"><i class="fa-solid fa-plus"></i> Novo cliente</button>
+      </div>
+      <div class="filters-bar">
+        <input type="text" id="clienteSearch" placeholder="Buscar cliente...">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nome</th><th>Telefone</th><th>OS abertas</th><th>Total gasto</th><th></th></tr></thead>
+          <tbody id="clientesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RELATORIOS -->
+    <section class="view" id="view-relatorios">
+      <div class="view-head">
+        <div><div class="view-title">Relatórios</div><div class="view-sub">Visão de faturamento e desempenho</div></div>
+      </div>
+      <div class="chart-box">
+        <h3>Faturamento — últimos 14 dias</h3>
+        <div class="chart-canvas-wrap"><canvas id="chartFaturamento"></canvas></div>
+      </div>
+      <div class="panel-grid">
+        <div class="chart-box">
+          <h3>OS por status</h3>
+          <div class="chart-canvas-wrap" style="height:220px"><canvas id="chartOsStatus"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>Top 5 itens mais vendidos (qtd)</h3>
+          <div class="top-products-list" id="topProductsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section class="view" id="view-usuarios">
+      <div class="view-head">
+        <div><div class="view-title">Usuários</div><div class="view-sub">Quem pode acessar o painel</div></div>
+        <button class="btn btn-primary" id="btnNovoUsuario"><i class="fa-solid fa-plus"></i> Novo usuário</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nome</th><th>Função</th><th></th></tr></thead>
+          <tbody id="usuariosTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="view" id="view-config">
+      <div class="view-head">
+        <div><div class="view-title">Configurações</div><div class="view-sub">Dados da empresa e backup dos dados</div></div>
+      </div>
+      <div class="settings-grid">
+        <div class="panel">
+          <h3>Dados da empresa (usados nos comprovantes)</h3>
+          <div class="field"><label>Nome da empresa</label><input type="text" id="cfgNome" placeholder="ABNTECH Assistência Técnica"></div>
+          <div class="field"><label>WhatsApp</label><input type="text" id="cfgWhats" placeholder="(92) 9XXXX-XXXX"></div>
+          <div class="field"><label>Endereço</label><input type="text" id="cfgEndereco" placeholder="Rua, número, bairro"></div>
+          <button class="btn btn-primary btn-sm" id="btnSalvarConfig">Salvar dados</button>
+        </div>
+        <div class="panel">
+          <h3>Backup dos dados</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Os dados ficam salvos apenas neste navegador. Exporte um backup regularmente para não os perder.</p>
+          <div class="backup-actions">
+            <button class="btn btn-dark btn-sm" id="btnExportJSON"><i class="fa-solid fa-download"></i> Exportar backup (.json)</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+              <i class="fa-solid fa-upload"></i> Importar backup
+              <input type="file" id="importJSON" accept=".json" style="display:none">
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnExportVendasCSV"><i class="fa-solid fa-file-csv"></i> Exportar vendas (.csv)</button>
+            <button class="btn btn-ghost btn-sm" id="btnExportEstoqueCSV"><i class="fa-solid fa-file-csv"></i> Exportar estoque (.csv)</button>
+          </div>
+          <div class="danger-zone">
+            <p><i class="fa-solid fa-triangle-exclamation"></i> Isso apaga todos os dados deste navegador permanentemente.</p>
+            <button class="btn btn-danger btn-sm" id="btnResetAll">Apagar todos os dados</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAIS ============ -->
+
+<!-- Modal OS -->
+<div class="modal-overlay" id="modalOS">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalOSTitle">Nova Ordem de Serviço</h3><button class="modal-close" data-close="modalOS"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="osId">
+      <div class="field"><label>Cliente</label>
+        <input type="text" id="osCliente" list="clientesList" placeholder="Nome do cliente">
+        <datalist id="clientesList"></datalist>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Telefone</label><input type="text" id="osTelefone" placeholder="(92) 9XXXX-XXXX"></div>
+        <div class="field"><label>Aparelho</label><input type="text" id="osAparelho" placeholder="Ex: iPhone 12"></div>
+      </div>
+      <div class="field"><label>Problema relatado</label><textarea id="osProblema" rows="2"></textarea></div>
+      <div class="field-row-3">
+        <div class="field"><label>Valor (R$)</label><input type="number" id="osValor" step="0.01" min="0" placeholder="0,00"></div>
+        <div class="field"><label>Técnico responsável</label><input type="text" id="osTecnico" placeholder="Opcional"></div>
+        <div class="field"><label>Pagamento</label>
+          <select id="osPagamento"><option value="pendente">Pendente</option><option value="pago">Pago</option></select>
+        </div>
+      </div>
+      <div class="field" id="osStatusWrap" style="display:none">
+        <label>Status</label>
+        <div class="os-status-track" id="osStatusTrack">
+          <button type="button" data-status="wait">Diagnóstico</button>
+          <button type="button" data-status="repair">Em reparo</button>
+          <button type="button" data-status="part">Aguard. peça</button>
+          <button type="button" data-status="ready">Pronto</button>
+          <button type="button" data-status="done">Entregue</button>
+        </div>
+      </div>
+      <div class="os-history" id="osHistoryWrap" style="display:none">
+        <h4>Histórico</h4>
+        <div id="osHistoryList"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" id="btnImprimirOS" style="display:none"><i class="fa-solid fa-print"></i> Imprimir</button>
+      <button class="btn btn-danger btn-sm" id="btnExcluirOS" style="display:none">Excluir</button>
+      <button class="btn btn-ghost" data-close="modalOS">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarOS">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Venda (carrinho) -->
+<div class="modal-overlay" id="modalVenda">
+  <div class="modal modal-wide">
+    <div class="modal-head"><h3>Nova Venda</h3><button class="modal-close" data-close="modalVenda"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Cliente (opcional)</label>
+        <input type="text" id="vendaCliente" list="clientesListVenda" placeholder="Cliente balcão">
+        <datalist id="clientesListVenda"></datalist>
+      </div>
+      <div class="cart-add-row">
+        <div class="field" style="margin:0"><label>Item / serviço</label>
+          <input type="text" id="vendaItemNome" list="estoqueList" placeholder="Ex: Película 3D">
+          <datalist id="estoqueList"></datalist>
+        </div>
+        <div class="field" style="margin:0"><label>Qtd</label><input type="number" id="vendaItemQtd" min="1" value="1"></div>
+        <div class="field" style="margin:0"><label>Valor un. (R$)</label><input type="number" id="vendaItemValor" step="0.01" min="0" placeholder="0,00"></div>
+        <button class="btn btn-dark btn-sm" id="btnAddCartItem" style="height:44px"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <div class="cart-list" id="cartList"><div class="cart-list-empty">Nenhum item adicionado ainda.</div></div>
+      <div class="field"><label>Desconto (R$)</label><input type="number" id="vendaDesconto" step="0.01" min="0" value="0"></div>
+      <div class="field"><label>Forma de pagamento</label>
+        <select id="vendaPagamento">
+          <option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option><option>Fiado</option>
+        </select>
+      </div>
+      <div class="cart-totals"><span>Total: <b id="cartTotalLabel">R$ 0,00</b></span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalVenda">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarVenda">Registrar venda</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Estoque -->
+<div class="modal-overlay" id="modalEstoque">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalEstoqueTitle">Novo item de estoque</h3><button class="modal-close" data-close="modalEstoque"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="estoqueId">
+      <div class="field"><label>Nome do item</label><input type="text" id="estoqueNome" placeholder="Ex: Capinha iPhone 13"></div>
+      <div class="field"><label>Categoria</label>
+        <select id="estoqueCategoria">
+          <option>Capinhas</option><option>Películas</option><option>Carregadores</option><option>Cabos</option><option>Peças</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Quantidade</label><input type="number" id="estoqueQtd" min="0" value="0"></div>
+        <div class="field"><label>Estoque mínimo</label><input type="number" id="estoqueMin" min="0" value="2"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Custo (R$)</label><input type="number" id="estoqueCusto" step="0.01" min="0" placeholder="0,00"></div>
+        <div class="field"><label>Preço de venda (R$)</label><input type="number" id="estoquePreco" step="0.01" min="0" placeholder="0,00"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" id="btnExcluirEstoque" style="display:none">Excluir</button>
+      <button class="btn btn-ghost" data-close="modalEstoque">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarEstoque">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cliente -->
+<div class="modal-overlay" id="modalCliente">
+  <div class="modal">
+    <div class="modal-head"><h3>Novo cliente</h3><button class="modal-close" data-close="modalCliente"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Nome</label><input type="text" id="clienteNome"></div>
+      <div class="field-row">
+        <div class="field"><label>Telefone</label><input type="text" id="clienteTelefone" placeholder="(92) 9XXXX-XXXX"></div>
+        <div class="field"><label>Aniversário</label><input type="date" id="clienteAniversario"></div>
+      </div>
+      <div class="field"><label>Observações</label><textarea id="clienteObs" rows="2"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalCliente">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarCliente">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalhe Cliente -->
+<div class="modal-overlay" id="modalClienteDetalhe">
+  <div class="modal modal-wide">
+    <div class="modal-head"><h3 id="clienteDetalheNome">Cliente</h3><button class="modal-close" data-close="modalClienteDetalhe"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="client-summary">
+        <div class="mini-stat"><div class="n" id="cdTotalGasto">R$ 0</div><div class="l">Total gasto</div></div>
+        <div class="mini-stat"><div class="n" id="cdTotalOS">0</div><div class="l">OS registradas</div></div>
+        <div class="mini-stat"><div class="n" id="cdTotalVendas">0</div><div class="l">Vendas registradas</div></div>
+      </div>
+      <div class="client-history">
+        <h4>Ordens de serviço</h4>
+        <div id="cdOsList" style="font-size:13px"></div>
+        <h4>Vendas</h4>
+        <div id="cdVendasList" style="font-size:13px"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalClienteDetalhe">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Usuario -->
+<div class="modal-overlay" id="modalUsuario">
+  <div class="modal">
+    <div class="modal-head"><h3>Novo usuário</h3><button class="modal-close" data-close="modalUsuario"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Nome</label><input type="text" id="usuarioNome"></div>
+      <div class="field"><label>Senha</label><input type="password" id="usuarioSenha"></div>
+      <div class="field"><label>Função</label>
+        <select id="usuarioFuncao"><option value="admin">Administrador</option><option value="tecnico">Técnico</option><option value="vendedor">Vendedor</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalUsuario">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarUsuario">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Caixa (lançamento manual) -->
+<div class="modal-overlay" id="modalCaixa">
+  <div class="modal">
+    <div class="modal-head"><h3>Novo lançamento</h3><button class="modal-close" data-close="modalCaixa"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Tipo</label>
+        <select id="caixaTipo"><option value="entrada">Entrada (suprimento/recebimento)</option><option value="saida">Saída (despesa/sangria)</option></select>
+      </div>
+      <div class="field"><label>Descrição</label><input type="text" id="caixaDesc" placeholder="Ex: Compra de peças, aluguel..."></div>
+      <div class="field"><label>Valor (R$)</label><input type="number" id="caixaValor" step="0.01" min="0" placeholder="0,00"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalCaixa">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarCaixa">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- área de impressão (comprovantes) -->
+<div id="receiptArea"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/core.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/os.js"></script>
+<script src="js/vendas.js"></script>
+<script src="js/caixa.js"></script>
+<script src="js/estoque.js"></script>
+<script src="js/clientes.js"></script>
+<script src="js/relatorios.js"></script>
+<script src="js/usuarios.js"></script>
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

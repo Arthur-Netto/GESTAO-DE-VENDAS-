@@ -1,0 +1,14 @@
+{
+  "name": "abntech-gestao",
+  "version": "2.0.0",
+  "description": "ABNTECH Gestão — sistema de OS, vendas, estoque e clientes com banco de dados e acesso multi-usuário em rede",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2"
+  }
+}
