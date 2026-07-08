@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ABNTECH Gestão — versão com banco de dados (multi-usuário)
 
 Essa versão troca o armazenamento local do navegador (`localStorage`) por um
@@ -128,3 +129,7 @@ Como os dados agora moram no servidor, várias pessoas podem estar logadas ao
 mesmo tempo (por exemplo, o técnico no balcão e o administrador no
 computador dos fundos), e todas veem as mudanças uma das outras assim que
 atualizam a tela.
+=======
+# GESTAO-DE-VENDAS-
+gestao de vendas da minha assistencia tecnica de celular 
+>>>>>>> 9892d791fee5addeb385b1aec5fdaae76e03f5ca
